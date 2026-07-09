@@ -6,7 +6,7 @@ RAGX 是 Faber RAG 的总仓库，通过 Git 子模块统一管理后端与前�
 
 | 目录 | 仓库 | 作用 |
 | --- | --- | --- |
-| `faber-rag/faber-rag/` | `git@github.com:luyunix/faber-rag.git` | Python 后端，提供文档处理、混合检索、评估、追踪和 FastAPI 接口 |
+| `faber-rag/` | `git@github.com:luyunix/faber-rag.git` | Python 后端，提供文档处理、混合检索、评估、追踪和 FastAPI 接口 |
 | `faber-rag-ui/` | `git@github.com:luyunix/faber-rag-ui.git` | React 前端，提供数据浏览、文档处理、智能查询、评估面板和系统原理页面 |
 
 总仓库只记录两个子仓库当前使用的提交版本。后端和前端仍保留各自独立的提交历史与远程仓库。
@@ -33,7 +33,7 @@ git submodule update --init --recursive
 需要 Python 3.10 或更高版本。进入后端目录后创建虚拟环境并安装依赖：
 
 ```bash
-cd faber-rag/faber-rag
+cd faber-rag
 python3 -m venv .venv
 .venv/bin/pip install -e .
 cp .env.example .env
@@ -89,7 +89,7 @@ git add faber-rag-ui
 git commit -m "更新前端子模块"
 ```
 
-后端操作方式相同，只需将目录替换为 `faber-rag/faber-rag`。
+后端操作方式相同，只需将目录替换为 `faber-rag`。
 
 拉取总仓库最新代码后，使用下面的命令同步子模块版本：
 

@@ -1,5 +1,5 @@
-[submodule "faber-rag/faber-rag"]
-	path = faber-rag/faber-rag
+[submodule "faber-rag"]
+	path = faber-rag
 	url = git@github.com:luyunix/faber-rag.git
 [submodule "faber-rag-ui"]
 	path = faber-rag-ui
