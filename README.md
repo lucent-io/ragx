@@ -16,7 +16,7 @@ RAGX 是 Faber RAG 的总仓库，通过 Git 子模块统一管理后端与前�
 推荐在克隆总仓库时同时拉取子模块：
 
 ```bash
-git clone --recurse-submodules git@github.com:luyunix/ragx.git
+git clone --recurse-submodules git@github.com:lucent-io/ragx.git
 cd ragx
 ```
 
