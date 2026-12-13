@@ -6,8 +6,8 @@ RAGX 是 Faber RAG 的总仓库，通过 Git 子模块统一管理后端与前�
 
 | 目录 | 仓库 | 作用 |
 | --- | --- | --- |
-| `faber-rag/` | `git@github.com:luyunix/faber-rag.git` | Python 后端，提供文档处理、混合检索、评估、追踪和 FastAPI 接口 |
-| `faber-rag-ui/` | `git@github.com:luyunix/faber-rag-ui.git` | React 前端，提供数据浏览、文档处理、智能查询、评估面板和系统原理页面 |
+| `faber-rag/` | `git@github.com:lucent-io/faber-rag.git` | Python 后端，提供文档处理、混合检索、评估、追踪和 FastAPI 接口 |
+| `faber-rag-ui/` | `git@github.com:lucent-io/faber-rag-ui.git` | React 前端，提供流程画布、数据浏览、评估面板和系统原理页面 |
 
 总仓库只记录两个子仓库当前使用的提交版本。后端和前端仍保留各自独立的提交历史与远程仓库。
 
@@ -39,7 +39,7 @@ python3 -m venv .venv
 cp .env.example .env
 ```
 
-然后在 `.env` 中填写实际使用的模型 API Key。
+使用服务端编码模型、大模型增强或生成回答时，在 `.env` 中填写对应的 API Key。流程画布的本地哈希编码和引用片段输出可直接使用。
 
 ### 前端
 
@@ -73,7 +73,18 @@ cp .env.example .env
 API_PORT=8100 UI_PORT=3100 ./start.sh
 ```
 
-如果目标端口已经被其他进程监听，脚本会保留现有进程并跳过对应服务，不会主动结束它。
+未指定 `API_PORT` 时，脚本从 8000 开始寻找可用端口，或复用已经运行的 Faber RAG API。显式指定的后端端口被其他应用占用时，脚本会提示更换端口。
+
+## 流程画布
+
+启动后进入 [流程画布](http://localhost:3001/workflow)。两个流程都可以拖动节点布局，点击节点编辑参数，浏览器会保存参数和布局。
+
+1. 在「索引构建」的「文档输入」载入示例。
+2. 选中「切分片段」，选择递归切分、固定长度或语义切分，点击「预览分块」查看实际文本。
+3. 选中「写入索引」填写目标集合，再点击「运行流程」。
+4. 构建完成后点击「查询此集合」。在「合并候选」可切换混合、纯向量或纯关键词检索，在「查询输出」选择返回引用片段或生成回答。
+
+画布参数只用于本次运行。索引构建和查询结束后，点击节点可以查看对应的运行输出、耗时和命中片段。
 
 ## 日常开发
 
@@ -95,5 +106,6 @@ git commit -m "更新前端子模块"
 
 ```bash
 git pull
+git submodule sync --recursive
 git submodule update --init --recursive
 ```

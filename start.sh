@@ -7,7 +7,7 @@ BACKEND_DIR="$ROOT_DIR/faber-rag"
 FRONTEND_DIR="$ROOT_DIR/faber-rag-ui"
 LOG_DIR="$ROOT_DIR/.logs"
 
-API_PORT="${API_PORT:-8000}"
+API_PORT="${API_PORT:-}"
 UI_PORT="${UI_PORT:-3001}"
 
 BACKEND_PID=""
@@ -28,13 +28,19 @@ port_is_listening() {
   lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
 }
 
+is_rag_api() {
+  local health
+  health="$(curl -fsS --max-time 2 "http://localhost:$1/health" 2>/dev/null)" || return 1
+  [[ "$health" == *'"service":"faber-rag-api"'* ]]
+}
+
 wait_for_url() {
   local name="$1"
   local url="$2"
   local attempts=30
 
   while (( attempts > 0 )); do
-    if curl -fsS "$url" >/dev/null 2>&1; then
+    if curl -fsS --max-time 2 "$url" >/dev/null 2>&1; then
       log "$name 已就绪：$url"
       return 0
     fi
@@ -66,6 +72,15 @@ cleanup() {
 command -v lsof >/dev/null 2>&1 || fail "缺少 lsof 命令，无法检查端口。"
 command -v curl >/dev/null 2>&1 || fail "缺少 curl 命令，无法检查服务状态。"
 
+if [[ -z "$API_PORT" ]]; then
+  API_PORT=8000
+  while port_is_listening "$API_PORT" && ! is_rag_api "$API_PORT"; do
+    ((API_PORT += 1))
+  done
+elif port_is_listening "$API_PORT" && ! is_rag_api "$API_PORT"; then
+  fail "端口 $API_PORT 已被其他服务占用，请更换 API_PORT。"
+fi
+
 trap cleanup INT TERM EXIT
 
 if port_is_listening "$API_PORT"; then
@@ -91,13 +106,13 @@ else
   log "正在启动前端，日志：.logs/frontend.log"
   (
     cd "$FRONTEND_DIR" || exit 1
-    exec npm run dev -- --host 0.0.0.0 --port "$UI_PORT"
+    VITE_API_BASE_URL="http://localhost:$API_PORT/api" exec npm run dev -- --host 0.0.0.0 --port "$UI_PORT" --strictPort
   ) >"$LOG_DIR/frontend.log" 2>&1 &
   FRONTEND_PID=$!
 fi
 
-wait_for_url "后端 API" "http://localhost:$API_PORT/docs" || true
-wait_for_url "前端页面" "http://localhost:$UI_PORT" || true
+wait_for_url "后端 API" "http://localhost:$API_PORT/health" || fail "后端 API 未就绪。"
+wait_for_url "前端页面" "http://localhost:$UI_PORT" || fail "前端未就绪。"
 
 log "启动完成。按 Ctrl+C 停止由本脚本启动的服务。"
 

@@ -1,6 +1,6 @@
 [submodule "faber-rag"]
 	path = faber-rag
-	url = git@github.com:luyunix/faber-rag.git
+	url = git@github.com:lucent-io/faber-rag.git
 [submodule "faber-rag-ui"]
 	path = faber-rag-ui
-	url = git@github.com:luyunix/faber-rag-ui.git
+	url = git@github.com:lucent-io/faber-rag-ui.git
